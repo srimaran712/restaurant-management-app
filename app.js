@@ -34,7 +34,10 @@ export const logger= (error,req,res,next)=>{
 }
 app.use(logger)
 
-
+//health check
+app.get('/health',(req,res)=>{
+    res.send('200 ok')
+})
 //initialize the apis
 appRoute.initialize(app)
 //seedManager(models)
