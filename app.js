@@ -3,6 +3,7 @@ import dotenv from 'dotenv'
 import cors from 'cors'
 import {models} from'./db/database.js' // Import database connection
 import { seedManager } from './helpers/seedManager.js';
+import './helpers/scheduler.js'
 import appRoute from './routes/appRoute.js';
 
 
