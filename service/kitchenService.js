@@ -25,4 +25,6 @@ export const getOrders=async()=>{
   ],
   order: [['createdAt', 'ASC']]
 });
+
+return order
 }

@@ -4,7 +4,7 @@ const orders= models.order
 const orderItems=models.orderItem
 const menuItems=models.menuItems
 
-export const createOrder=async(items,paymentMethod)=>{
+export const createOrder=async(items,paymentMethod,userId)=>{
     let totalAmount = 0;
   const orderItemsData = [];
 
@@ -12,10 +12,10 @@ export const createOrder=async(items,paymentMethod)=>{
     const menuItem = await menuItems.findByPk(item.menuItemId);
 
     if (!menuItem || !menuItem.isAvailable) {
-      return res.status(400).json({ message: 'Invalid menu item' });
+     throw new Error(  'Invalid menu item' );
     }
 
-    totalAmount += menuItem.price * item.quantity;
+    totalAmount += Number(menuItem.price) * item.quantity;
 
     orderItemsData.push({
       menuItemId: item.menuItemId,
@@ -45,3 +45,61 @@ export const createOrder=async(items,paymentMethod)=>{
  }
 }
 
+
+export const updateStatus= async(id,orderStatus)=>{
+  const findOrder= await orders.findByPk(id)
+
+  if(!findOrder){
+    throw new Error('no order found')
+  }
+
+  findOrder.status=orderStatus
+  await findOrder.save()
+
+  return {
+    status:findOrder.status
+  }
+}
+
+export const orderHistory=async(startDate,endDate,page,limit)=>{
+    const offset = (page - 1) * limit;
+  const whereCondition = {};
+
+    if (startDate && endDate) {
+      whereCondition.createdAt = {
+        [Op.between]: [
+          new Date(startDate),
+          new Date(endDate)
+        ]
+      };
+    }
+
+    const { rows: orders, count: totalOrders } =
+      await models.order.findAndCountAll({
+        where: whereCondition,
+        include: [
+          {
+            model: models.orderItem,
+            as: 'items',
+            include: [
+              {
+                model: models.menuItems,
+                as: 'menuItem',
+                attributes: ['name']
+              }
+            ]
+          }
+        ],
+        limit,
+        offset,
+        order: [['createdAt', 'DESC']]
+      });
+
+    return{
+      page,
+      limit,
+      totalOrders,
+      totalPages: Math.ceil(totalOrders / limit),
+      orders
+    };
+}

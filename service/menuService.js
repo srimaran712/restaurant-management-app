@@ -6,7 +6,7 @@ export const addMenuItems=async(name,description,price,category,isVeg)=>{
 
     //check the menu is already exist to prevent duplicate
 
-    const findMenu= await menu.findOne({where:{name:name,category:category}})
+    const findMenu= await menu.findOne({where:{name:name}})
     if(findMenu){
         throw Error('Menu is already exist in the system')
     }
@@ -17,7 +17,8 @@ export const addMenuItems=async(name,description,price,category,isVeg)=>{
         description:description,
         price:price,
         category:category,
-        isVeg: isVeg? true :false
+        isVeg: isVeg? true :false,
+        isAvailable:true
 
     })
 
@@ -39,5 +40,16 @@ export const removeFromStock=async(id)=>{
     findMenu.save()
     return {
         message:`updated ${findMenu.name} in the system`
+    }
+}
+
+export const viewItems=async()=>{
+    const findItems= await menu.findAll()
+    if(!findItems){
+        throw new Error('failed to fetch the menu items')
+    }
+
+    return {
+        items:findItems
     }
 }
